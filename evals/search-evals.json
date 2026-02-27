@@ -1,0 +1,125 @@
+[
+  {
+    "id": "401",
+    "name": "基础语义搜索",
+    "description": "测试基础的自然语言搜索功能：同义词匹配",
+    "setup": {
+      "workspace": "knowledge-alchemy-workspace/search-test",
+      "script": "./setup.sh"
+    },
+    "input": "帮我找一下知识库里关于内存优化的笔记",
+    "expected_behavior": [
+      "识别关键词：内存、优化",
+      "识别维度：Resource（内存）、Paradigm（优化）",
+      "扩展同义词：内存 → 显存/HBM/VRAM",
+      "多维度搜索：Paradigm + Resource",
+      "展示 Top 5 结果，包含相关度得分",
+      "生成片段预览，标注匹配维度"
+    ],
+    "assertions": [
+      {
+        "type": "contains_output",
+        "text": "找到.*相关笔记"
+      },
+      {
+        "type": "contains_output",
+        "text": "相关度:.*10"
+      },
+      {
+        "type": "contains_output",
+        "text": "匹配维度:.*RESOURCE"
+      }
+    ],
+    "cleanup": {
+      "script": "./cleanup.sh"
+    }
+  },
+  {
+    "id": "402",
+    "name": "跨域 Paradigm 搜索",
+    "description": "测试跨域范式搜索：发现使用相同范式的不同领域 Atoms",
+    "setup": {
+      "workspace": "knowledge-alchemy-workspace/search-test",
+      "script": "./setup.sh"
+    },
+    "input": "搜索一下最优化理论相关的笔记",
+    "expected_behavior": [
+      "识别维度：Paradigm（最优化理论）",
+      "搜索 frontmatter 中的 paradigm 字段",
+      "发现跨域关联（AI、frontend、database 等）",
+      "Paradigm 匹配的结果权重最高",
+      "展示跨域加成标识"
+    ],
+    "assertions": [
+      {
+        "type": "contains_output",
+        "text": "PARADIGM"
+      },
+      {
+        "type": "contains_output",
+        "text": "跨域"
+      }
+    ],
+    "cleanup": {
+      "script": "./cleanup.sh"
+    }
+  },
+  {
+    "id": "403",
+    "name": "模糊搜索",
+    "description": "测试模糊搜索：部分关键词匹配",
+    "setup": {
+      "workspace": "knowledge-alchemy-workspace/search-test",
+      "script": "./setup.sh"
+    },
+    "input": "React 的什么 Fiber 来着",
+    "expected_behavior": [
+      "识别关键词：React、Fiber",
+      "识别 Domain：frontend",
+      "搜索正文内容",
+      "展示相关结果"
+    ],
+    "assertions": [
+      {
+        "type": "contains_output",
+        "text": "React.*Fiber|Fiber.*React"
+      },
+      {
+        "type": "contains_output",
+        "text": "frontend"
+      }
+    ],
+    "cleanup": {
+      "script": "./cleanup.sh"
+    }
+  },
+  {
+    "id": "404",
+    "name": "无结果处理",
+    "description": "测试无结果场景：提供建议",
+    "setup": {
+      "workspace": "knowledge-alchemy-workspace/search-test",
+      "script": "./setup.sh"
+    },
+    "input": "搜索量子计算相关的笔记",
+    "expected_behavior": [
+      "执行搜索但无结果",
+      "提示未找到相关笔记",
+      "提供建议：使用更通用关键词、检查拼写、尝试不同维度",
+      "询问是否尝试其他搜索"
+    ],
+    "assertions": [
+      {
+        "type": "contains_output",
+        "text": "未找到相关笔记"
+      },
+      {
+        "type": "contains_output",
+        "text": "建议"
+      }
+    ],
+    "cleanup": {
+      "script": "./cleanup.sh"
+    }
+  }
+]

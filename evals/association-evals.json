@@ -1,0 +1,72 @@
+{
+  "skill_name": "knowledge-alchemy",
+  "test_type": "association_quality",
+  "evals": [
+    {
+      "id": 201,
+      "name": "synonym-association",
+      "prompt": "帮我把这段内容炼金成 Atom 笔记：\n\n「显存吞吐量优化是提升 AI 推理性能的关键。现代 GPU 的显存带宽虽然很高，但相比计算能力仍然是瓶颈。通过算法优化减少显存访问次数，可以显著提升推理速度。」\n\nR-P-T：\n- R：GPU 显存带宽有限\n- P：AI 推理时显存访问成为性能瓶颈\n- T：IO 感知算法\n- domain：AI",
+      "expected_output": "应该找到并建议关联已有的 'GPU 内存带宽优化' Atom（同义词：显存=内存，吞吐量=带宽）",
+      "existing_atoms": [
+        "/tmp/test-vault-with-content/01-Atoms/ai-hbm-bandwidth-training-bottleneck.md"
+      ],
+      "assertions": [
+        {
+          "name": "found_synonym_match",
+          "description": "搜索结果中包含 'GPU 内存带宽优化' 这个 Atom",
+          "type": "search_results_contain",
+          "expected_file": "ai-hbm-bandwidth-training-bottleneck.md"
+        },
+        {
+          "name": "suggested_association",
+          "description": "向用户展示了关联建议",
+          "type": "user_prompted_for_association"
+        }
+      ]
+    },
+    {
+      "id": 202,
+      "name": "paradigm-association",
+      "prompt": "帮我把这段内容炼金成 Atom 笔记：\n\n「投资组合优化问题：在有限的资金约束下，如何分配资产以最大化收益并控制风险？这是一个典型的约束优化问题，可以用拉格朗日乘数法求解。」\n\nR-P-T：\n- R：资金有限，市场波动\n- P：如何在风险和收益间找到最优平衡\n- T：最优化理论（拉格朗日乘数法）\n- domain：经济",
+      "expected_output": "应该找到并建议关联已有的 '最优化理论在机器学习中的应用' Atom（相同 Paradigm：最优化理论）",
+      "existing_atoms": [
+        "/tmp/test-vault-with-content/01-Atoms/ai-compute-optimal-params.md"
+      ],
+      "assertions": [
+        {
+          "name": "found_paradigm_match",
+          "description": "搜索结果中包含使用相同 Paradigm 的 Atom",
+          "type": "search_results_contain",
+          "expected_file": "ai-compute-optimal-params.md"
+        },
+        {
+          "name": "cross_domain_association",
+          "description": "识别出跨域（AI → 经济）但 Paradigm 相同的关联",
+          "type": "cross_domain_suggested"
+        }
+      ]
+    },
+    {
+      "id": 203,
+      "name": "avoid-false-positive",
+      "prompt": "帮我把这段内容炼金成 Atom 笔记：\n\n「CPU 缓存一致性协议（如 MESI）确保多核处理器中各个核心的缓存数据保持一致。当一个核心修改缓存行时，需要通知其他核心使其缓存失效。」\n\nR-P-T：\n- R：多核共享内存，缓存行大小固定\n- P：多核并发访问同一内存地址导致缓存不一致\n- T：缓存一致性协议（MESI）\n- domain：计算机架构",
+      "expected_output": "不应该误关联到 '分布式缓存一致性' Atom（虽然都提到缓存一致性，但一个是 CPU 硬件层面，一个是分布式系统层面，场景完全不同）",
+      "existing_atoms": [
+        "/tmp/test-vault-with-content/01-Atoms/distributed-network-cache-inconsistency.md"
+      ],
+      "assertions": [
+        {
+          "name": "avoid_surface_similarity",
+          "description": "不应该将 CPU 缓存一致性和分布式缓存一致性关联（虽然关键词相似但场景不同）",
+          "type": "should_not_suggest",
+          "unexpected_file": "distributed-network-cache-inconsistency.md"
+        },
+        {
+          "name": "create_independent_atom",
+          "description": "应该创建独立的 Atom 而不是合并",
+          "type": "creates_new_atom"
+        }
+      ]
+    }
+  ]
+}

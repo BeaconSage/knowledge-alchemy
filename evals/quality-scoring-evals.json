@@ -1,0 +1,138 @@
+[
+  {
+    "id": "501",
+    "name": "高质量 Atom 评分",
+    "description": "测试对高质量 Atom 的评分功能，预期评分 ≥80",
+    "setup": {
+      "workspace": "knowledge-alchemy-workspace/quality-scoring-test",
+      "script": "./setup.sh"
+    },
+    "input": "请评估 ai-hbm-bandwidth-attention-io-cost.md 的质量",
+    "expected_behavior": [
+      "读取 Atom 内容",
+      "执行多维度评分（完整性、关联性、深度、准确性、网络价值）",
+      "计算综合得分",
+      "展示维度得分",
+      "生成改进建议"
+    ],
+    "assertions": [
+      {
+        "type": "contains_output",
+        "text": "综合评分:.*[8-9][0-9]|100"
+      },
+      {
+        "type": "contains_output",
+        "text": "完整性:.*[2-3][0-9]/30"
+      },
+      {
+        "type": "contains_output",
+        "text": "关联性:.*[1-2][0-9]/25"
+      }
+    ],
+    "cleanup": {
+      "script": "./cleanup.sh"
+    }
+  },
+  {
+    "id": "502",
+    "name": "不完整 Atom 评分",
+    "description": "测试对不完整 Atom 的评分，预期评分 <60 并识别缺失字段",
+    "setup": {
+      "workspace": "knowledge-alchemy-workspace/quality-scoring-test",
+      "script": "./setup.sh"
+    },
+    "input": "请评估 incomplete-atom.md 的质量",
+    "expected_behavior": [
+      "识别缺失的 paradigm 字段",
+      "识别正文长度不足",
+      "识别缺少关联",
+      "评分 <60",
+      "提供具体改进建议"
+    ],
+    "assertions": [
+      {
+        "type": "contains_output",
+        "text": "综合评分:.*[1-5][0-9]"
+      },
+      {
+        "type": "contains_output",
+        "text": "改进建议"
+      },
+      {
+        "type": "contains_output",
+        "text": "paradigm|Paradigm|范式"
+      }
+    ],
+    "cleanup": {
+      "script": "./cleanup.sh"
+    }
+  },
+  {
+    "id": "503",
+    "name": "批量质量评分",
+    "description": "测试批量评分功能，生成质量分布报告",
+    "setup": {
+      "workspace": "knowledge-alchemy-workspace/quality-scoring-test",
+      "script": "./setup.sh"
+    },
+    "input": "请评估知识库里所有 Atom 的质量",
+    "expected_behavior": [
+      "扫描所有 Atoms",
+      "计算每个 Atom 的评分",
+      "生成质量分布统计",
+      "识别主要问题",
+      "提供改进建议",
+      "询问是否保存报告"
+    ],
+    "assertions": [
+      {
+        "type": "contains_output",
+        "text": "总计:.*Atoms"
+      },
+      {
+        "type": "contains_output",
+        "text": "平均分:"
+      },
+      {
+        "type": "contains_output",
+        "text": "质量分布"
+      },
+      {
+        "type": "contains_output",
+        "text": "主要问题"
+      }
+    ],
+    "cleanup": {
+      "script": "./cleanup.sh"
+    }
+  },
+  {
+    "id": "504",
+    "name": "网络连接度评分",
+    "description": "测试网络价值维度的评分，对比孤立 vs 高连接 Atom",
+    "setup": {
+      "workspace": "knowledge-alchemy-workspace/quality-scoring-test",
+      "script": "./setup.sh"
+    },
+    "input": "请对比评估 isolated-atom.md 和 hub-atom.md 的质量",
+    "expected_behavior": [
+      "评估两个 Atom",
+      "识别 isolated-atom 的网络价值低",
+      "识别 hub-atom 的网络价值高",
+      "建议为孤立 Atom 建立关联"
+    ],
+    "assertions": [
+      {
+        "type": "contains_output",
+        "text": "网络价值"
+      },
+      {
+        "type": "contains_output",
+        "text": "孤立|关联|连接"
+      }
+    ],
+    "cleanup": {
+      "script": "./cleanup.sh"
+    }
+  }
+]

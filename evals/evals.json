@@ -1,0 +1,155 @@
+{
+  "skill_name": "knowledge-alchemy",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "你现在处于 auto-mode（不需要任何询问，全部使用默认行为）。\n\n帮我把这段内容炼金成 Atom 笔记：\n\n---\nFlash Attention 是一种 IO 感知的精确注意力算法，通过分块计算（tiling）将注意力矩阵的读写操作从 HBM（高带宽内存）转移到 SRAM（片上缓存），从而大幅减少内存访问次数。传统 Transformer 的注意力计算需要将 N×N 的注意力矩阵写入 HBM，而 Flash Attention 通过在线 softmax 技巧，在不存储完整注意力矩阵的情况下完成计算，内存复杂度从 O(N²) 降至 O(N)。\n---\n\n我的 R-P-T 答案：\n- R：GPU 的 HBM 带宽是瓶颈，SRAM 快但容量小\n- P：标准注意力需要把 N×N 矩阵写回 HBM，IO 成本极高导致速度慢\n- T：IO 感知算法 + 分块矩阵计算\n- domain：AI\n\n请直接创建笔记，文件名用 kebab-case。",
+      "expected_output": "在 01-Atoms/ 目录下创建一个 Atom 笔记，frontmatter 包含 title/type/domain/resource/problem/paradigm/related/source/status/created 所有字段，文件名符合 <domain>-<R核心词>-<P核心词> 格式",
+      "assertions": [
+        {
+          "name": "atom_file_created_in_correct_dir",
+          "description": "在 01-Atoms/ 目录下创建了 .md 文件",
+          "type": "file_exists_pattern",
+          "pattern": "01-Atoms/*.md"
+        },
+        {
+          "name": "frontmatter_has_all_required_fields",
+          "description": "Atom frontmatter 包含 title, type, domain, resource, problem, paradigm, related, source, status, created 所有字段",
+          "type": "content_contains_all",
+          "required": ["type: atom", "domain:", "resource:", "problem:", "paradigm:", "related:", "source:", "status:", "created:"]
+        },
+        {
+          "name": "filename_follows_naming_convention",
+          "description": "文件名符合 domain-R-P kebab-case 格式，以 ai- 开头",
+          "type": "filename_matches_pattern",
+          "pattern": "^ai-.*\\.md$"
+        },
+        {
+          "name": "rpt_sections_present",
+          "description": "正文包含 Resource、Problem、Tool/Paradigm 三个小节",
+          "type": "content_contains_all",
+          "required": ["Resource", "Problem", "Tool"]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "你现在处于 auto-mode（不需要任何询问，全部使用默认行为）。\n\n我想把这个 URL 的内容整理成知识库笔记：https://martinfowler.com/articles/evodb.html\n\n如果提取失败就用这段摘要代替：\n「Evolutionary Database Design 是一种将数据库 schema 变更纳入版本控制、与应用代码同步演进的实践。核心思路是：每次 schema 变更都是一个有序的迁移脚本，可以向前（migrate）也可以向后（rollback）。」\n\nR-P-T：\n- R：关系型数据库 schema 一旦部署就难以回滚\n- P：应用代码和数据库结构不同步，导致部署时频繁出错\n- T：版本控制 + 增量迁移\n- domain：软件架构",
+      "expected_output": "创建 Atom 笔记（软件架构领域），同时创建 Source 笔记记录原始 URL，两者通过 source/related_atoms 字段互相关联",
+      "assertions": [
+        {
+          "name": "atom_created",
+          "description": "创建了 Atom 笔记",
+          "type": "file_exists_pattern",
+          "pattern": "01-Atoms/*.md"
+        },
+        {
+          "name": "source_created",
+          "description": "创建了 Source 笔记",
+          "type": "file_exists_pattern",
+          "pattern": "03-Sources/*.md"
+        },
+        {
+          "name": "source_has_url_field",
+          "description": "Source 笔记的 frontmatter 包含 url 字段",
+          "type": "content_contains",
+          "pattern": "03-Sources/*.md",
+          "required": "url:"
+        },
+        {
+          "name": "atom_references_source",
+          "description": "Atom 的 source 字段不为空",
+          "type": "content_contains",
+          "pattern": "01-Atoms/*.md",
+          "required": "source:"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "你现在处于 auto-mode（不需要任何询问，全部使用默认行为）。\n\n帮我把这段对话整理成 Atom 笔记：\n\n---\n用户：为什么 React 要引入 Fiber 架构？\nClaude：传统 React 的 reconciler 是同步递归的，一旦开始就无法中断，遇到大型组件树会阻塞主线程导致掉帧。Fiber 把渲染工作拆成小单元（fiber node），每个单元执行完后可以把控制权还给浏览器，实现可中断、可恢复的渲染。\n用户：那 Fiber 的优先级调度是怎么工作的？\nClaude：Fiber 给每个更新任务分配优先级（lane），高优先级任务（如用户输入）可以打断低优先级任务（如数据加载），等高优先级完成后再恢复低优先级。这就是 Concurrent Mode 的基础。\n---\n\nR-P-T：\n- R：浏览器主线程是单线程，JS 执行会阻塞渲染\n- P：大型组件树同步渲染导致 UI 卡顿、无法响应用户输入\n- T：协作式调度 + 优先级队列\n- domain：前端\n- kind: dialogue",
+      "expected_output": "创建 Atom 笔记，frontmatter 的 kind 或 source 字段能体现来源是对话，文件名以 frontend- 或 qianduan- 开头",
+      "assertions": [
+        {
+          "name": "atom_created_for_dialogue",
+          "description": "创建了 Atom 笔记",
+          "type": "file_exists_pattern",
+          "pattern": "01-Atoms/*.md"
+        },
+        {
+          "name": "domain_is_frontend",
+          "description": "domain 字段值为前端相关",
+          "type": "content_contains",
+          "required": "domain:"
+        },
+        {
+          "name": "rpt_content_accurate",
+          "description": "正文中提到 Fiber、主线程、调度等核心概念",
+          "type": "content_contains_any",
+          "required": ["Fiber", "主线程", "调度", "优先级"],
+          "pattern": "01-Atoms/*.md"
+        },
+        {
+          "name": "source_notes_dialogue_kind",
+          "description": "Source 笔记（若创建）的 kind 为 dialogue",
+          "type": "optional_content_contains",
+          "required": "dialogue",
+          "pattern": "03-Sources/*.md"
+        }
+      ]
+    }
+  ],
+  "init_evals": [
+    {
+      "id": 101,
+      "prompt": "你现在处于 auto-mode（不需要任何询问，全部使用默认行为）。\n\n请在 /tmp/test-kb-empty 目录初始化一个新的知识库",
+      "expected_output": "创建完整的目录结构（00-Inbox, 01-Atoms, 02-Paradigms, 03-Sources, _Templates），四个模板文件和 Home.md",
+      "assertions": [
+        {
+          "name": "directories_created",
+          "description": "创建了所有必需目录",
+          "type": "directories_exist",
+          "paths": ["00-Inbox", "01-Atoms", "02-Paradigms", "03-Sources", "_Templates"]
+        },
+        {
+          "name": "template_files_created",
+          "description": "创建了四个模板文件",
+          "type": "files_exist",
+          "paths": ["_Templates/Atom.md", "_Templates/Source.md", "_Templates/Paradigm.md", "_Templates/Inbox.md"]
+        },
+        {
+          "name": "config_files_created",
+          "description": "创建了 Home.md",
+          "type": "files_exist",
+          "paths": ["Home.md"]
+        },
+        {
+          "name": "templates_have_placeholders",
+          "description": "模板文件包含 {{title}} 和 {{date}} 占位符",
+          "type": "content_contains_all",
+          "file": "_Templates/Atom.md",
+          "required": ["{{title}}", "{{date}}"]
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "prompt": "你现在处于 auto-mode（不需要任何询问，全部使用默认行为）。\n\n请在当前目录初始化一个 R-P-T 知识库（当前目录：/tmp/test-kb-current）",
+      "expected_output": "在当前目录创建 R-P-T 知识库结构，不需要询问路径",
+      "assertions": [
+        {
+          "name": "initialized_in_current_dir",
+          "description": "在当前目录创建了结构",
+          "type": "directories_exist",
+          "paths": ["00-Inbox", "01-Atoms", "02-Paradigms", "03-Sources", "_Templates"]
+        },
+        {
+          "name": "all_files_present",
+          "description": "所有必需文件都存在",
+          "type": "files_exist",
+          "paths": ["_Templates/Atom.md", "_Templates/Source.md", "_Templates/Paradigm.md", "_Templates/Inbox.md", "Home.md"]
+        }
+      ]
+    }
+  ]
+}
